@@ -120,11 +120,38 @@ def patch_meta(name):
     return True
 
 
+# --- Images : ne plus dependre de la visibilite du depot GitHub ----------------
+# Le logo et les photos etaient telechargees par le navigateur depuis
+# raw.githubusercontent.com. Des que le depot cesse d'etre public, ces adresses
+# renvoient 404 et le site perd toutes ses images, sans qu'aucun deploiement
+# n'echoue. Les memes fichiers sont deja servis par le projet Vercel
+# kelto-assets, qui ne depend pas de la visibilite du depot.
+ASSETS_OLD = "https://raw.githubusercontent.com/RandySimonsKelto/test-claude-mcp/main/"
+ASSETS_NEW = "https://kelto-assets.vercel.app/"
+
+
+def patch_assets_base(name):
+    """Remplace la base GitHub par celle de kelto-assets. Idempotent."""
+    path = os.path.join(ROOT, name)
+    if not os.path.exists(path):
+        return False
+    src = open(path, encoding="utf-8").read()
+    if ASSETS_OLD not in src:
+        return False
+    out = src.replace(ASSETS_OLD, ASSETS_NEW)
+    open(path, "w", encoding="utf-8").write(out)
+    print("  + %s : base des images -> kelto-assets (%d remplacement(s))"
+          % (name, src.count(ASSETS_OLD)))
+    return True
+
+
 def main():
     n = sum(1 for name in PAGES if patch(name))
     print("Pages existantes mises a jour : %d" % n)
     m = sum(1 for name in meta_pages() if patch_meta(name))
     print("Pages mises a jour (pixel Meta avec consentement) : %d" % m)
+    a = sum(1 for name in meta_pages() if patch_assets_base(name))
+    print("Pages dont la base des images a ete corrigee : %d" % a)
 
 
 if __name__ == "__main__":
