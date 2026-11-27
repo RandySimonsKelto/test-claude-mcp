@@ -11,7 +11,7 @@ import os, re, json, html, unicodedata, datetime
 ROOT     = os.path.dirname(os.path.abspath(__file__))
 ART_DIR  = os.path.join(ROOT, "articles")
 SITE     = "https://kelto.ca"
-RAW_BASE = "https://raw.githubusercontent.com/RandySimonsKelto/test-claude-mcp/main/"
+RAW_BASE = "https://kelto-assets.vercel.app/"
 MARKER   = "<!--KELTO_BUILT-->"
 
 FAVICON = open(os.path.join(ROOT, "assets", "favicon.b64")).read().strip()
