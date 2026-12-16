@@ -632,6 +632,33 @@
       showPostBookingMessage();
     });
   }
+  /* ---------- Suivi des abandons dans le questionnaire ----------
+     Un événement personnalisé par étape atteinte, une seule fois par visite, pour voir
+     à quelle question les visiteurs décrochent. Aucune réponse, aucun montant, aucun
+     renseignement personnel et aucun scénario n'est transmis : seulement le rang de
+     l'étape, ou son rôle pour les trois étapes de coordonnées. */
+  const WIZARD_STEP_EVENTS = {
+    "contact-nom": "KeltoContactNom",
+    "contact-telephone": "KeltoContactTel",
+    "contact-courriel": "KeltoContactCourriel",
+  };
+  const wizardStepsSeen = new Set();
+  function wizardStepEventName(key) {
+    if (WIZARD_STEP_EVENTS[key]) return WIZARD_STEP_EVENTS[key];
+    const m = /-(\d+)$/.exec(String(key));
+    return m ? "KeltoEtape" + String(m[1]).padStart(2, "0") : "";
+  }
+  function trackWizardStep(key) {
+    // L'affichage initial de l'écran « scénario » n'est pas une étape franchie :
+    // wizardSequence est encore vide, donc rien n'est envoyé avant un vrai choix.
+    // L'étape « booking » n'est pas suivie ici : l'événement Lead la couvre déjà.
+    if (!wizardSequence.length || wizardSequence.indexOf(key) < 0) return;
+    const nom = wizardStepEventName(key);
+    if (!nom || wizardStepsSeen.has(nom)) return;
+    wizardStepsSeen.add(nom);
+    const km = window.keltoMeta;
+    if (km && km.trackCustom) km.trackCustom(nom);
+  }
   function showWizardStep(key) {
     wizardSteps.forEach((el) => el.classList.remove("active"));
     const el = getWizardStep(key);
@@ -642,6 +669,7 @@
     if (wizardNext) wizardNext.style.display = isBooking ? "none" : "inline-flex";
     if (wizardBack) wizardBack.style.display = isScenario ? "none" : "inline-flex";
     updateWizardProgress(key);
+    trackWizardStep(key);
     if (isBooking) initCalEmbed();
   }
   function currentWizardStepKey() {

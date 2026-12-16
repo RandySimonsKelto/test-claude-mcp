@@ -199,6 +199,15 @@
       }
       return id;
     },
+    /** Événement personnalisé (nom hors liste standard de Meta) : mesure interne seulement.
+     *  Meta exige trackSingleCustom pour un nom qui n'est pas un événement standard. */
+    trackCustom: function (name, params, eventId) {
+      var id = eventId || w.keltoMeta.newEventId('kt');
+      if (granted() && w.fbq) {
+        ALL_IDS.forEach(function (pid) { w.fbq('trackSingleCustom', pid, name, params || {}, { eventID: id }); });
+      }
+      return id;
+    },
     /** Champs à transmettre au CRM / webhook avec l'événement, pour le relais serveur. */
     ids: function () {
       var fbc = granted() ? cookie('_fbc') : '';
